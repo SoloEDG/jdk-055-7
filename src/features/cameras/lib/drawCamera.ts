@@ -6,6 +6,7 @@ export function drawCamera(
   time: number,
   width: number,
   height: number,
+  options?: { beamScale?: number },
 ) {
   context.save();
   context.fillStyle = "#100d21";
@@ -19,10 +20,19 @@ export function drawCamera(
   glow.addColorStop(1, "#5d3059");
   context.fillStyle = glow;
   context.fillRect(-1000, -1000, 4000, 3000);
+  const beamScale = options?.beamScale ?? 1;
   for (let index = 0; index < 9; index++) {
     const start = 80 + index * 145;
     const end = start + Math.sin(time * 0.6 + index) * 140;
-    context.fillStyle = index % 2 ? "rgba(194,109,218,.16)" : "rgba(108,169,235,.17)";
+    if (beamScale === 1) {
+      context.fillStyle = index % 2 ? "rgba(194,109,218,.16)" : "rgba(108,169,235,.17)";
+    } else {
+      const baseAlpha = index % 2 ? 0.16 : 0.17;
+      context.fillStyle =
+        index % 2
+          ? `rgba(194,109,218,${(baseAlpha * beamScale).toFixed(3)})`
+          : `rgba(108,169,235,${(baseAlpha * beamScale).toFixed(3)})`;
+    }
     context.beginPath();
     context.moveTo(start, 20);
     context.lineTo(end - 115, 640);
